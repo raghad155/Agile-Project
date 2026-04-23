@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azan & Al-Waqf - Knowledge Base</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            background-color: #050a14;
+            scroll-behavior: smooth;
+        }
+
+        /* SECTION 1: HERO */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            background: linear-gradient(rgba(10, 25, 47, 0.7), rgba(10, 25, 47, 0.7)), 
+                        url('https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .arabic-calligraphy {
+            font-size: 60px;
+            margin-bottom: 20px;
+            font-family: "Times New Roman", serif;
+        }
+
+        .hero-headline {
+            font-size: 62px;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+
+        .btn-glass {
+            text-decoration: none;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 14px 45px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(6px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-glass:hover {
+            background: #cd7f32; 
+            color: white;
+            border-color: #cd7f32;
+        }
+
+        /* SECTION 2: FIQH */
+        .fiqh-section {
+            background: #0a0602; 
+            direction: rtl;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        .fiqh-header {
+            background: rgba(89, 46, 13, 0.3); 
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(205, 127, 50, 0.2);
+            color: #f4d0a2; 
+            padding: 50px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .topics-container {
+            width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-wrap: wrap; 
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .topic-wrapper {
+            flex: 1 1 350px; 
+            max-width: 500px;
+        }
+
+        .topic {
+            background: rgba(255, 255, 255, 0.03); 
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(205, 127, 50, 0.2); 
+            color: #f4d0a2;
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .topic:hover {
+            background: rgba(139, 69, 19, 0.2); 
+            border-color: #d2691e; 
+            transform: translateY(-3px);
+        }
+
+        .arrow {
+            color: #d2691e;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .content {
+            display: none;
+            background: rgba(0, 0, 0, 0.6);
+            margin-top: 8px;
+            padding: 15px;
+            border-radius: 10px;
+            border-right: 3px solid #8b4513;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item {
+            color: #c9ada7;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .item strong {
+            color: #f4d0a2;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-headline { font-size: 36px; }
+            .topics-container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="hero-content">
+            <div class="arabic-calligraphy">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+            <p style="font-style: italic; font-size: 20px; margin-bottom: 10px; opacity: 0.8;">In the name of Allah</p>
+            <h1 class="hero-headline">كتاب الوقف التعليمي</h1>
+            <a href="#fiqh" class="btn-glass">تصفح الموضوعات</a>
+        </div>
+    </header>
+
+    <div id="fiqh" class="fiqh-section">
+        <div class="fiqh-header">
+            📚 فهرس أبواب الوقف
+        </div>
+
+        <div class="topics-container" id="topicsContainer">
+            </div>
+    </div>
+
+    <script>
+        let cachedData = null;
+
+        // Function to load the JSON file (Task 2 Fulfillment)
+        async function loadData() {
+    try {
+        // IMPORTANT: This name must be EXACTLY what you see in your folder
+        const res = await fetch("waqf_database_export.json");
+        
+        if (!res.ok) {
+            throw new Error("HTTP error! status: " + res.status);
+        }
+        
+        cachedData = await res.json();
+        console.log("Data loaded successfully:", cachedData); // This helps us debug
+        renderTopics();
+    } catch (error) {
+        console.error("Detailed Error:", error);
+        document.getElementById("topicsContainer").innerHTML = 
+            `<p style="color:red; text-align:center;">Error loading data. Check console (F12) for details.</p>`;
+    }
+}
+
+        function renderTopics() {
+            const container = document.getElementById("topicsContainer");
+            container.innerHTML = "";
+
+            // Filter to show top-level topics (Chapters)
+            const mainTopics = cachedData.topics;
+
+            mainTopics.forEach(topic => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "topic-wrapper";
+                wrapper.innerHTML = `
+                    <div class="topic" onclick="toggleTopic(${topic.topic_id}, this)">
+                        <div>${topic.title}</div>
+                        <div class="arrow">➜</div>
+                    </div>
+                    <div class="content"></div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function toggleTopic(topicId, el) {
+            const content = el.nextElementSibling;
+            const arrow = el.querySelector(".arrow");
+
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                arrow.style.transform = "rotate(0deg)";
+                return;
+            }
+
+            // Find elements related to this topic from the cached JSON
+            const elements = cachedData.content_elements.filter(e => e.topic_id === topicId);
+            
+            content.innerHTML = "";
+
+            if (elements.length === 0) {
+                content.innerHTML = `<div class="item">لا يوجد تفاصيل مسجلة لهذا الباب</div>`;
+            } else {
+                elements.forEach(item => {
+                    content.innerHTML += `
+                        <div class="item">
+                            <strong>${item.element_type_ar || 'معلومة'}</strong>
+                            ${item.element_text}
+                        </div>`;
+                });
+            }
+
+            content.style.display = "block";
+            arrow.style.transform = "rotate(90deg)";
+        }
+
+        // Initialize
+        loadData();
+    </script>
+
+</body>
+</html>

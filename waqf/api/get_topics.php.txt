@@ -1,0 +1,14 @@
+<?php
+header("Content-Type: application/json; charset=UTF-8");
+include "db.php";
+
+$sql = "SELECT topic_id, title, parent_id FROM topics ORDER BY topic_id ASC";
+$result = $conn->query($sql);
+
+$topics = [];
+while ($row = $result->fetch_assoc()) {
+    $topics[] = $row;
+}
+
+echo json_encode($topics, JSON_UNESCAPED_UNICODE);
+?>
